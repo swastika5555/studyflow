@@ -1,0 +1,49 @@
+/* ===== Login page ===== */
+.login-page { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+
+.login-hero {
+  position: relative; overflow: hidden;
+  background: var(--primary-dark); color: #fff;
+  padding: 48px 56px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+}
+.login-hero::before, .login-hero::after {
+  content: ""; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.07);
+}
+.login-hero::before { width: 420px; height: 420px; right: -140px; top: -120px; }
+.login-hero::after  { width: 300px; height: 300px; left: -100px; bottom: -110px; }
+.login-hero > * { position: relative; z-index: 1; }
+
+.login-brand { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+.login-brand .brand-logo { background: #fff; color: var(--primary-dark); box-shadow: none; }
+
+.login-hero h1 { font-size: 2.4rem; line-height: 1.15; letter-spacing: -0.03em; font-weight: 800; max-width: 460px; }
+.login-hero .lead { margin-top: 14px; color: rgba(255, 255, 255, 0.8); max-width: 420px; }
+
+.login-features { margin-top: 32px; display: flex; flex-direction: column; gap: 16px; }
+.login-features li { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 0.95rem; }
+.login-features .ico {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.login-foot { font-size: 0.8rem; color: rgba(255, 255, 255, 0.65); }
+
+.login-panel { display: flex; align-items: center; justify-content: center; padding: 32px 20px; background: var(--bg); }
+.login-box { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; }
+#authMount { width: 100%; display: flex; justify-content: center; }
+
+.login-loading { text-align: center; color: var(--muted); }
+.login-error {
+  background: var(--red-soft); color: var(--red);
+  padding: 14px 16px; border-radius: 12px;
+  font-weight: 600; font-size: 0.9rem; text-align: center;
+}
+
+@media (max-width: 900px) {
+  .login-page { grid-template-columns: 1fr; }
+  .login-hero { padding: 28px 24px; gap: 16px; }
+  .login-hero h1 { font-size: 1.6rem; }
+  .login-features, .login-foot { display: none; }
+  .login-panel { align-items: flex-start; padding-top: 28px; }
+}

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow | Student Study Planner</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+
+  
+
+</head>
+<body>
+     <div class="auth-gate" id="authGate"><div class="spinner"></div></div>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo"><i data-lucide="graduation-cap"></i></div>
+        <span class="brand-name">StudyFlow</span>
+      </div>
+
+      <nav class="nav">
+        <p class="nav-heading">Menu</p>
+        <a href="#" class="nav-link active" data-view="all">
+          <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-link" data-view="pending">
+          <i data-lucide="clock"></i><span>Pending</span>
+        </a>
+        <a href="#" class="nav-link" data-view="completed">
+          <i data-lucide="check-circle-2"></i><span>Completed</span>
+        </a>
+        <a href="#" class="nav-link" data-view="overdue">
+          <i data-lucide="alert-triangle"></i><span>Overdue</span>
+        </a>
+        <p class="nav-heading nav-heading-gap">Explore</p>
+        <a href="#" class="page-link" data-page="insights"><i data-lucide="lightbulb"></i><span>Insights</span></a>
+        <a href="#" class="page-link" data-page="weekly"><i data-lucide="trending-up"></i><span>Weekly Progress</span></a>
+        <a href="#" class="page-link" data-page="calendar"><i data-lucide="calendar-days"></i><span>Calendar</span></a>
+      </nav>
+      <button class="nav-link signout-btn" id="signOutBtn">
+        <i data-lucide="log-out"></i><span>Sign out</span>
+      </button>
+
+
+      <div class="sidebar-card">
+        <p class="sidebar-card-title">Overall progress</p>
+        <div class="mini-bar"><div class="mini-bar-fill" id="sidebarBar"></div></div>
+        <p class="sidebar-card-text" id="sidebarText">No tasks yet</p>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN AREA ===== -->
+    <div class="main">
+
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuToggle" aria-label="Open menu">
+          <i data-lucide="menu"></i>
+        </button>
+
+        <div class="search">
+          <i data-lucide="search"></i>
+          <input type="text" id="searchInput" placeholder="Search tasks by title..." autocomplete="off">
+        </div>
+
+        <div class="profile">
+          <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode"><i data-lucide="moon"></i></button>
+          <div class="profile-text">
+            <span class="profile-name">Student</span>
+            <span class="profile-role">B.Tech CSE</span>
+          </div>
+           <div class="user-slot" id="userButton"></div>
+        </div>
+      </header>
+
+      <main class="content">
+      <div class="page" id="page-dashboard">
+
+        <!-- Welcome -->
+        <section class="welcome">
+          <div>
+            <p class="welcome-date" id="todayDate"></p>
+            <h1 class="welcome-title" id="greeting">Welcome back</h1>
+            <p class="welcome-sub">Small steps every day add up to big results. Let's make today count.</p>
+          </div>
+          <button class="btn btn-primary" id="addTaskBtn">
+            <i data-lucide="plus"></i><span>Add Task</span>
+          </button>
+        </section>
+
+        <!-- Summary cards -->
+        <section class="stats">
+          <article class="stat-card">
+            <div class="stat-icon indigo"><i data-lucide="list-checks"></i></div>
+            <div>
+              <p class="stat-label">Total Tasks</p>
+              <h3 class="stat-value" id="statTotal">0</h3>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon green"><i data-lucide="check-circle-2"></i></div>
+            <div>
+              <p class="stat-label">Completed</p>
+              <h3 class="stat-value" id="statCompleted">0</h3>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon amber"><i data-lucide="clock"></i></div>
+            <div>
+              <p class="stat-label">Pending</p>
+              <h3 class="stat-value" id="statPending">0</h3>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon red"><i data-lucide="alert-triangle"></i></div>
+            <div>
+              <p class="stat-label">Overdue</p>
+              <h3 class="stat-value" id="statOverdue">0</h3>
+            </div>
+          </article>
+        </section>
+
+        <!-- Tasks + Progress -->
+        <section class="grid">
+
+          <div class="panel tasks-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Your Tasks</h2>
+                <p class="panel-sub" id="resultCount">0 tasks</p>
+              </div>
+               <div class="filters">
+                <select id="statusFilter" aria-label="Filter by status">
+                  <option value="all">All status</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="overdue">Overdue</option>
+                </select>
+                <select id="priorityFilter" aria-label="Filter by priority">
+                  <option value="all">All priorities</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+                <select id="sortFilter" aria-label="Sort tasks">
+                  <option value="due">Sort: Due date</option>
+                  <option value="priority">Sort: Priority</option>
+                  <option value="newest">Sort: Newest</option>
+                  <option value="title">Sort: Title A-Z</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-ghost btn-sm" id="exportBtn"><i data-lucide="download"></i><span>Export CSV</span></button>
+              <button class="btn btn-ghost btn-sm" id="clearCompletedBtn"><i data-lucide="trash-2"></i><span>Clear completed</span></button>
+            </div>
+
+            <div class="loading" id="loadingState">
+              <div class="spinner"></div>
+              <p>Loading your tasks...</p>
+            </div>
+
+            <ul class="task-list" id="taskList"></ul>
+
+            <div class="empty" id="emptyState" hidden>
+              <div class="empty-icon"><i data-lucide="clipboard-list"></i></div>
+              <h3 id="emptyTitle">No tasks yet</h3>
+              <p id="emptyText">Add your first task to start planning your study schedule.</p>
+              <button class="btn btn-primary" id="emptyAddBtn">
+                <i data-lucide="plus"></i><span>Add your first task</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="panel progress-panel">
+            <h2 class="panel-title">Task Progress</h2>
+            <p class="panel-sub">Based on your completed tasks</p>
+
+            <div class="donut-wrap">
+              <svg class="donut" viewBox="0 0 120 120">
+                <circle class="donut-track" cx="60" cy="60" r="54"></circle>
+                <circle class="donut-ring" id="progressRing" cx="60" cy="60" r="54"></circle>
+              </svg>
+              <div class="donut-center">
+                <strong id="progressPercent">0%</strong>
+                <span>Complete</span>
+              </div>
+            </div>
+
+            <ul class="legend">
+              <li><span class="dot dot-green"></span>Completed<strong id="legendCompleted">0</strong></li>
+              <li><span class="dot dot-amber"></span>Pending<strong id="legendPending">0</strong></li>
+              <li><span class="dot dot-red"></span>Overdue<strong id="legendOverdue">0</strong></li>
+            </ul>
+              <h3 class="subsection-title">By Subject</h3>
+            <ul class="subject-list" id="subjectBars"></ul>
+          </aside>
+
+        </section>
+                <!-- Upcoming deadlines + Focus timer -->
+        <section class="extras">
+
+          <div class="panel">
+            <h2 class="panel-title">Upcoming Deadlines</h2>
+            <p class="panel-sub">Overdue and due in the next 7 days</p>
+            <ul class="upcoming-list" id="upcomingList"></ul>
+          </div>
+
+          <div class="panel pomodoro">
+            <h2 class="panel-title">Focus Timer</h2>
+            <p class="panel-sub" id="pomoMode">Focus session</p>
+
+            <div class="pomo-time" id="pomoTime">25:00</div>
+
+            <div class="pomo-modes">
+              <button class="pomo-mode-btn active" data-mode="focus">Focus 25</button>
+              <button class="pomo-mode-btn" data-mode="short">Short break 5</button>
+              <button class="pomo-mode-btn" data-mode="long">Long break 15</button>
+            </div>
+
+            <div class="pomo-actions">
+              <button class="btn btn-primary" id="pomoToggle"><i data-lucide="play"></i><span>Start</span></button>
+              <button class="btn btn-ghost" id="pomoReset"><i data-lucide="rotate-ccw"></i><span>Reset</span></button>
+            </div>
+
+            <p class="pomo-count">Focus sessions completed today: <strong id="pomoCount">0</strong></p>
+          </div>
+
+        </section>
+            </div><!-- end page-dashboard -->
+
+      <!-- ===== INSIGHTS PAGE ===== -->
+      <section class="page" id="page-insights" hidden>
+        <div class="page-head">
+          <p class="welcome-date">Analytics</p>
+          <h1 class="welcome-title">Insights</h1>
+          <p class="welcome-sub">A closer look at your tasks, calculated by the server.</p>
+        </div>
+
+        <div class="panel page-empty" id="insEmpty" hidden>Add some tasks to see your insights.</div>
+
+        <div id="insBody">
+          <div class="stats" id="insKpis"></div>
+          <div class="insights-grid">
+            <div class="panel">
+              <h2 class="panel-title">By Priority</h2>
+              <p class="panel-sub">Completed out of total</p>
+              <ul class="bar-list" id="insPriority"></ul>
+            </div>
+            <div class="panel">
+              <h2 class="panel-title">By Subject</h2>
+              <p class="panel-sub">Completed out of total</p>
+              <ul class="bar-list" id="insSubject"></ul>
+            </div>
+          </div>
+          <p class="api-note">Data source: <code>GET /api/tasks/stats</code> (MongoDB aggregation pipeline)</p>
+        </div>
+      </section>
+
+      <!-- ===== WEEKLY PROGRESS PAGE ===== -->
+      <section class="page" id="page-weekly" hidden>
+        <div class="page-head">
+          <p class="welcome-date">Last 7 days</p>
+          <h1 class="welcome-title">Weekly Progress</h1>
+          <p class="welcome-sub">See how consistently you are finishing tasks.</p>
+        </div>
+
+        <div class="stats" id="wkKpis"></div>
+
+        <div class="panel">
+          <h2 class="panel-title">Tasks completed per day</h2>
+          <p class="panel-sub">Based on when you marked tasks as completed</p>
+          <div class="bar-chart" id="wkChart"></div>
+          <p class="page-empty" id="wkHint" hidden>No tasks completed yet this week. Complete a task to see the chart fill up.</p>
+        </div>
+        <p class="api-note">Data source: <code>GET /api/tasks/activity</code></p>
+      </section>
+
+      <!-- ===== CALENDAR PAGE ===== -->
+      <section class="page" id="page-calendar" hidden>
+        <div class="page-head">
+          <p class="welcome-date">Plan ahead</p>
+          <h1 class="welcome-title">Calendar</h1>
+          <p class="welcome-sub">Your tasks on their due dates. Click a day to see or add tasks.</p>
+        </div>
+
+        <div class="cal-layout">
+          <div class="panel">
+            <div class="cal-toolbar">
+              <button class="icon-btn" id="calPrev" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>
+              <h2 class="panel-title" id="calTitle"></h2>
+              <button class="icon-btn" id="calNext" aria-label="Next month"><i data-lucide="chevron-right"></i></button>
+              <button class="btn btn-ghost btn-sm" id="calToday">Today</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+
+          <aside class="panel">
+            <h2 class="panel-title" id="calDayTitle"></h2>
+            <p class="panel-sub" id="calDaySub"></p>
+            <ul class="cal-day-list" id="calDayList"></ul>
+            <button class="btn btn-primary btn-sm" id="calAddBtn"><i data-lucide="plus"></i><span>Add task on this day</span></button>
+          </aside>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== ADD / EDIT TASK MODAL ===== -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">Add Task</h2>
+        <button class="icon-btn" id="closeModal" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskId">
+
+        <div class="field">
+          <label for="title">Title <span class="req">*</span></label>
+          <input type="text" id="title" maxlength="100" placeholder="e.g. Finish DBMS assignment">
+          <small class="error-text" id="titleError"></small>
+        </div>
+
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" rows="3" maxlength="500" placeholder="Add some details (optional)"></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" list="subjectList" placeholder="e.g. DBMS">
+            <datalist id="subjectList">
+              <option value="DBMS"></option>
+              <option value="Operating Systems"></option>
+              <option value="Data Structures"></option>
+              <option value="Computer Networks"></option>
+              <option value="Mathematics"></option>
+              <option value="General"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dueDate">Due date <span class="req">*</span></label>
+          <input type="text" id="dueDate" placeholder="yyyy-mm-dd">
+          <small class="error-text" id="dueDateError"></small>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== DELETE CONFIRMATION MODAL ===== -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal modal-small" role="alertdialog" aria-modal="true">
+      <div class="confirm-icon"><i data-lucide="trash-2"></i></div>
+       <h2 id="confirmTitle">Delete this task?</h2>
+      <p class="confirm-text" id="confirmText">This action cannot be undone.</p>
+      <div class="modal-actions center">
+        <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+        <button class="btn btn-danger" id="confirmDelete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOASTS ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/config.js"></script>
+   <script src="auth.js"></script>
+   <script src="script.js"></script>
+   <script>lucide.createIcons();</script>
+</body>
+</html>

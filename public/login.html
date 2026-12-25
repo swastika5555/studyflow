@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | StudyFlow</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="login.css">
+  <script>
+    try {
+      var t = localStorage.getItem('studyflow-theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+
+  <div class="login-page">
+
+    <section class="login-hero">
+      <div class="login-brand">
+        <div class="brand-logo"><i data-lucide="graduation-cap"></i></div>
+        <span>StudyFlow</span>
+      </div>
+
+      <div>
+        <h1>Plan smarter. Study calmer.</h1>
+        <p class="lead">Your assignments, deadlines and focus time in one clean dashboard.</p>
+        <ul class="login-features">
+          <li><span class="ico"><i data-lucide="list-checks"></i></span>Track every task by subject and priority</li>
+          <li><span class="ico"><i data-lucide="alarm-clock"></i></span>Never miss a deadline with overdue alerts</li>
+          <li><span class="ico"><i data-lucide="timer"></i></span>Stay focused with the built-in study timer</li>
+        </ul>
+      </div>
+
+      <p class="login-foot">B.Tech CSE Mini Project</p>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-box">
+        <div class="login-loading" id="authLoading">
+          <div class="spinner"></div>
+          <p>Loading secure sign in...</p>
+        </div>
+        <div id="authMount"></div>
+        <p class="login-error" id="authError" hidden></p>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="/config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    lucide.createIcons();
+
+        (async function () {
+      var mount = document.getElementById('authMount');
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var justSignedOut = params.get('signedout') === '1';
+        var clerk = await initClerk();
+
+        if (clerk.isSignedIn) {
+          if (!justSignedOut) { window.location.replace('/'); return; }
+
+          // We arrived here to sign out, but a session is still alive. End all of them.
+          try { await clerk.signOut(); } catch (e) { /* ignore */ }
+          try { for (const s of clerk.client.sessions) await s.end(); } catch (e) { /* ignore */ }
+          window.location.replace('/login.html');
+          return;
+        }
+
+        // After a successful sign in or sign up, go to the dashboard
+        clerk.addListener(function (state) {
+          if (state.user) window.location.replace('/');
+        });
+
+        document.getElementById('authLoading').hidden = true;
+
+        var options = {
+          signInUrl: '/login.html',
+          signUpUrl: '/login.html?mode=signup',
+          forceRedirectUrl: '/'
+        };
+        if (params.get('mode') === 'signup') clerk.mountSignUp(mount, options);
+        else clerk.mountSignIn(mount, options);
+      } catch (err) {
+        document.getElementById('authLoading').hidden = true;
+        var box = document.getElementById('authError');
+        box.textContent = err.message;
+        box.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>
